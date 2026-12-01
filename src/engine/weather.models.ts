@@ -30,6 +30,7 @@ export interface IWeatherData {
         precipitation_probability: string;
         precipitation: string;
         weather_code: string;
+        wind_speed_10m?: string;
     };
     hourly: {
         time: string[];
@@ -37,6 +38,7 @@ export interface IWeatherData {
         precipitation_probability: number[];
         precipitation: number[];
         weather_code: number[];
+        wind_speed_10m?: (number | null)[];
     };
     daily_units: {
         time: string;
@@ -44,6 +46,7 @@ export interface IWeatherData {
         temperature_2m_max: string;
         temperature_2m_min: string;
         precipitation_probability_max: string;
+        wind_speed_10m_max?: string;
     };
     daily: {
         time: string[];
@@ -51,6 +54,7 @@ export interface IWeatherData {
         temperature_2m_max: number[];
         temperature_2m_min: number[];
         precipitation_probability_max: number[];
+        wind_speed_10m_max?: (number | null)[];
     };
 }
 

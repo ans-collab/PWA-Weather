@@ -103,6 +103,8 @@ canvas {
 
 /* Weather condition illustrations use only CSS so they work offline with the PWA. */
 .weather-animation {
+  --rain-color: #67e8f9;
+  --rain-edge: #083344;
   position: relative;
   box-sizing: border-box;
   width: 100%;
@@ -183,6 +185,7 @@ canvas {
   background: linear-gradient(180deg, #64748b 0%, #cbd5e1 100%);
 }
 .weather-animation[class*="-night"] {
+  --rain-color: #a5f3fc;
   background: linear-gradient(180deg, #172554 0%, #334155 100%);
 }
 .weather-animation[class*="-night"] .weather-animation__sun {
@@ -236,7 +239,6 @@ canvas {
   display: block;
   position: absolute;
   inset: 32px 15px 0;
-  background: repeating-linear-gradient(105deg, transparent 0 8px, #38bdf8 9px 11px, transparent 12px 18px);
   animation: weather-fall 700ms linear infinite;
 }
 .weather-animation--light-rain .weather-animation__precipitation,
@@ -245,12 +247,27 @@ canvas {
 .weather-animation--light-rain-night .weather-animation__precipitation,
 .weather-animation--rain-night .weather-animation__precipitation,
 .weather-animation--heavy-rain-night .weather-animation__precipitation {
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 8px,
+    var(--rain-edge) 8px 9px,
+    var(--rain-color) 9px 12px,
+    var(--rain-edge) 12px 13px,
+    transparent 13px 18px
+  );
   animation: weather-rain-fall 700ms linear infinite;
 }
 .weather-animation--heavy-rain .weather-animation__precipitation,
 .weather-animation--heavy-rain-night .weather-animation__precipitation {
   inset: 30px 7px 0;
-  background: repeating-linear-gradient(105deg, transparent 0 5px, #0284c7 6px 9px, transparent 10px 14px);
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 5px,
+    var(--rain-edge) 5px 6px,
+    var(--rain-color) 6px 10px,
+    var(--rain-edge) 10px 11px,
+    transparent 11px 14px
+  );
   animation: weather-rain-fall 420ms linear infinite;
 }
 .weather-animation--light-rain .weather-animation__precipitation,

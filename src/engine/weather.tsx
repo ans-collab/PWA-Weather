@@ -1,4 +1,4 @@
-import { MapPinPen } from "lucide-react";
+import { Droplet, MapPinPen, Wind } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { WeatherClient } from "../clients/weatherClient";
 import { ILocationData } from "./location.models";
@@ -48,6 +48,42 @@ const formatForecastDate = (date: string) => {
 
   return `${month}/${day}`;
 };
+
+const ForecastDetails = ({
+  rainChance,
+  windSpeed,
+  daily = false,
+}: {
+  rainChance: number;
+  windSpeed: number | null | undefined;
+  daily?: boolean;
+}) => (
+  <div className="mt-auto flex flex-col gap-1 self-start font-bold text-white lg:pt-1">
+    <div className="flex items-center gap-1">
+      <Droplet
+        aria-hidden="true"
+        className="size-4 shrink-0 fill-current text-cyan-300"
+      />
+      <span className="sr-only">Chance of rain </span>
+      <span>{rainChance}%</span>
+    </div>
+    <div className="flex items-center gap-1">
+      <Wind aria-hidden="true" className="size-4 shrink-0 text-cyan-300" />
+      <span className="sr-only">Wind speed </span>
+      {windSpeed == null ? (
+        <>
+          <span aria-hidden="true">—</span>
+          <span className="sr-only">unavailable</span>
+        </>
+      ) : (
+        <span>
+          {daily && "Up to "}
+          {windSpeed} mph
+        </span>
+      )}
+    </div>
+  </div>
+);
 
 const HorizontalScroll = ({ children }: { children: React.ReactNode }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -427,7 +463,7 @@ export const Weather = ({
                 <HorizontalScroll>
                   {weather.hourly.time.slice(0, 24).map((date, index) => (
                     <div
-                      className="flex flex-col shrink-0 items-center gap-1 rounded-xl bg-black/60 p-2 text-left lg:block w-[150px]"
+                      className="flex flex-col shrink-0 items-center gap-1 rounded-xl bg-black/60 p-2 text-left lg:items-start lg:gap-0 w-[150px]"
                       key={date}
                     >
                       <div className="flex flex-row justify-beween gap-2">
@@ -451,12 +487,13 @@ export const Weather = ({
                           ).name
                         }
                       </div>
-                      <div className={`font-bold ${textColor} lg:mt-1`}>
+                      <div className={`self-stretch text-center font-bold ${textColor} lg:mt-1`}>
                         {weather.hourly.temperature_2m[index]}&deg;F
                       </div>
-                      <div className={`font-bold ${textColor} lg:mt-1`}>
-                        Rain {weather.hourly.precipitation_probability[index]}%
-                      </div>
+                      <ForecastDetails
+                        rainChance={weather.hourly.precipitation_probability[index]}
+                        windSpeed={weather.hourly.wind_speed_10m?.[index]}
+                      />
                     </div>
                   ))}
                 </HorizontalScroll>
@@ -477,7 +514,7 @@ export const Weather = ({
                 <HorizontalScroll>
                   {weather.daily.time.slice(0, 7).map((date, index) => (
                     <div
-                      className="flex flex-col shrink-0 items-center gap-1 rounded-xl bg-black/60 p-2 text-left lg:block w-[150px]"
+                      className="flex flex-col shrink-0 items-center gap-1 rounded-xl bg-black/60 p-2 text-left lg:items-start lg:gap-0 w-[150px]"
                       key={date}
                     >
                       <div className="flex flex-row justify-beween gap-2">
@@ -502,14 +539,15 @@ export const Weather = ({
                             .name
                         }
                       </div>
-                      <div className={`font-bold ${textColor} lg:mt-1`}>
+                      <div className={`self-stretch text-center font-bold ${textColor} lg:mt-1`}>
                         {weather.daily.temperature_2m_max[index]}&deg; /{" "}
                         {weather.daily.temperature_2m_min[index]}&deg;F
                       </div>
-                      <div className={`font-bold ${textColor} lg:mt-1`}>
-                        Rain{" "}
-                        {weather.daily.precipitation_probability_max[index]}%
-                      </div>
+                      <ForecastDetails
+                        rainChance={weather.daily.precipitation_probability_max[index]}
+                        windSpeed={weather.daily.wind_speed_10m_max?.[index]}
+                        daily
+                      />
                     </div>
                   ))}
                 </HorizontalScroll>

@@ -2,7 +2,7 @@ export async function onRequestPost(context) {
   try {
     const weather = await context.request.json();
 
-    const prompt = `
+    const instructions = `
 You are a professional weather forecaster.
 
 Summarize the following weather data in natural language.
@@ -12,28 +12,30 @@ Rules:
 - Be concise and conversational.
 - Mention temperature and important weather conditions.
 - Mention weather conditions only when relevant.
-- Only provide summary, dont include any info/metadata about the summary.
+- Return only the summary.
 - Do not invent weather information.
 - Do not repeat raw weather codes.
-
-Weather data:
-${JSON.stringify(weather)}
-
-Weather summary:
 `;
 
     const result = await context.env.AI.run(
-      "@cf/meta/llama-3.2-1b-instruct",
+      "@cf/google/gemma-4-26b-a4b-it",
       {
-        prompt,
-        max_tokens: 100,
+        messages: [
+          { role: "system", content: instructions },
+          { role: "user", content: `Weather data:\n${JSON.stringify(weather)}` },
+        ],
+        chat_template_kwargs: { enable_thinking: false },
+        max_completion_tokens: 100,
         temperature: 0.3,
       },
     );
 
-    return Response.json({
-      summary: result.response,
-    });
+    const summary = result?.choices?.[0]?.message?.content;
+    if (typeof summary !== "string" || !summary.trim()) {
+      throw new Error("Workers AI returned an empty weather summary");
+    }
+
+    return Response.json({ summary: summary.trim() });
   } catch (error) {
     console.error("Weather summary: Error generating summary", error);
     return Response.json(
