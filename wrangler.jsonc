@@ -1,0 +1,20 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "simply-weather",
+	"main": "server/worker.mjs",
+	"compatibility_date": "2026-10-01",
+	"assets": {
+		"directory": "./dist",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "weather-analytics",
+			"database_id": "757f27fa-72c0-4251-9870-f5d8c6d0d18e",
+			"remote": true
+		}
+	]
+}

@@ -1,0 +1,5 @@
+CREATE TABLE installs (
+  id INTEGER PRIMARY KEY,
+  installed_at TEXT NOT NULL,
+  received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

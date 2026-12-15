@@ -53,7 +53,23 @@ const ForecastApp: React.FC = () => {
       event.preventDefault();
       setInstallPrompt(event as BeforeInstallPromptEvent);
     };
-    const handleAppInstalled = () => setInstallPrompt(null);
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+      fetch("/api/analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "pwa_installed",
+          timestamp: new Date().toISOString(),
+        }),
+      })
+        .then((response) => {
+          if (!response.ok) {
+            console.warn("Install tracking failed", response.status);
+          }
+        })
+        .catch((error) => console.warn("Install tracking failed", error));
+    };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);

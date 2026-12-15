@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "lucide-react": "^1.45.0",
@@ -23,7 +26,8 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^5.2.2",
     "vite": "^8.2.2",
-    "vite-plugin-pwa": "^1.0.0"
+    "vite-plugin-pwa": "^1.0.0",
+    "wrangler": "^4.163.0"
   },
   "description": "Minimal React + Vite project demonstrating Babylon.js.",
   "main": "vite.config.js",

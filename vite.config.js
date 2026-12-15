@@ -1,3 +1,4 @@
+import analytics from './server/analytics.cjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -9,6 +10,11 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(appVersion),
   },
   plugins: [
+    {
+      name: 'install-analytics',
+      configureServer: analytics,
+      configurePreviewServer: analytics,
+    },
     react(),
     VitePWA({
       registerType: 'autoUpdate',
