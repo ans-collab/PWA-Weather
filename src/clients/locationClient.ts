@@ -29,21 +29,23 @@ export class LocationClient {
                 (error: GeolocationPositionError) => {
                     console.error("LocationClient: Error getting current location", error);
                     reject(error);
-                }
+                },
+                { timeout: 10000 }
             );
         });
     }
 
     // gets the geolocation (city, state) based on the provided longitude and latitude.
     static async getGeoLocation(longitude: string, latitude: string): Promise<ILocationData> {
-        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error("Location lookup failed");
         const data = await response.json();
         return {
 
             longitude: parseFloat(longitude),
             latitude: parseFloat(latitude),
             address: {
-                city: data.address.town || "",
+                city: data.address.city || data.address.town || "",
                 state: data.address.state || "",
                 country: data.address.country || ""
             }

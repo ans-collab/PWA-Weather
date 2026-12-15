@@ -75,7 +75,7 @@ const ForecastApp: React.FC = () => {
     window.addEventListener("appinstalled", handleAppInstalled);
 
     if (locationPermission === LocationPermissionState.PermissionGranted) {
-      loadScenicPhoto();
+      loadCurrentLocation();
     }
 
     // destructor
@@ -88,45 +88,44 @@ const ForecastApp: React.FC = () => {
     };
   }, [locationPermission]);
 
-  // load scenic background phoyo
-  const loadScenicPhoto = async (locationData?: ILocationData) => {
+  const loadCurrentLocation = async () => {
+    let position;
     try {
-      let geoLocation: ILocationData | undefined;
+      position = await LocationClient.getCurrentLocation();
+    } catch {
+      changeLocation();
+      return;
+    }
+    if (!position) {
+      changeLocation();
+      return;
+    }
 
-      // load location data.
-      if (!locationData) {
-        const currentLocation = await LocationClient.getCurrentLocation();
-        if (currentLocation) {
-          geoLocation = await LocationClient.getGeoLocation(
-            currentLocation.coords.longitude.toString(),
-            currentLocation.coords.latitude.toString(),
-          );
-          setLocation(geoLocation);
-        }
-      } else {
-        geoLocation = {
-          address: {
-            city: "",
-            state: "",
-            country: "",
-          },
-          longitude: locationData.longitude,
-          latitude: locationData.latitude,
-        };
-      }
+    const { latitude, longitude } = position.coords;
+    const current = {
+      latitude,
+      longitude,
+      address: { city: "Current location", state: "", country: "" },
+    };
+    setLocation(current);
 
-      const _city = locationData
-        ? locationData.address.city
-        : geoLocation?.address.city;
-      const _state = locationData
-        ? locationData.address.state
-        : geoLocation?.address.state;
+    // The forecast only needs coordinates. Resolve the display name separately.
+    try {
+      const named = await LocationClient.getGeoLocation(
+        String(longitude),
+        String(latitude),
+      );
+      setLocation((previous) => previous === current ? named : previous);
+      loadScenicPhoto(named);
+    } catch (error) {
+      console.warn("Could not resolve the current location name", error);
+    }
+  };
 
-      // load scenic photo.
+  const loadScenicPhoto = async ({ address }: ILocationData) => {
+    try {
       const photoResponse: IPexelData | null = await PexelClient.getRandomImage(
-        geoLocation
-          ? `${_city}, ${_state} majestic scenic landscape`
-          : "weather",
+        `${address.city}, ${address.state} majestic scenic landscape`,
       );
       if (photoResponse?.photos.length) {
         const randomIndex = Math.floor(
@@ -135,7 +134,7 @@ const ForecastApp: React.FC = () => {
         setSelectedPhoto(photoResponse.photos[randomIndex]);
       }
     } catch (e) {
-      console.error("App: createScene threw", e);
+      console.error("Could not load scenic photo", e);
       return;
     }
   };

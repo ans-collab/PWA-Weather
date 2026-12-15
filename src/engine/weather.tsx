@@ -119,7 +119,10 @@ const HorizontalScroll = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="relative">
-      <div className="flex flex-row gap-2 overflow-x-auto pb-3" ref={scrollRef}>
+      <div
+        className="flex flex-row gap-2 overflow-x-auto overscroll-x-contain pb-3"
+        ref={scrollRef}
+      >
         {children}
       </div>
       {canScrollLeft && (
@@ -149,18 +152,13 @@ export const Weather = ({
   const locationBackgroundColor = "rgba(4, 4, 5, 0.47)";
   const panelBackgroundColor = "rgba(79, 102, 186, 0.47)";
 
+  const latitude = location?.latitude;
+  const longitude = location?.longitude;
   useEffect(() => {
-    if (!location) {
-      // setLoading(false);
-      // setError(
-      //   "Location access is unavailable. Enable location access to view local weather.",
-      // );
-      return;
-    }
+    if (latitude == null || longitude == null) return;
 
     setError(null);
-    setWeatherSummary(null);
-    const cacheKey = `weather:${location.latitude.toFixed(2)}:${location.longitude.toFixed(2)}`;
+    const cacheKey = `weather:${latitude.toFixed(2)}:${longitude.toFixed(2)}`;
     const cachedWeather = localStorage.getItem(cacheKey);
     let hasCachedWeather = false;
 
@@ -177,8 +175,8 @@ export const Weather = ({
     const initialize = async () => {
       try {
         const weatherData = await WeatherClient.getWeather(
-          location.longitude,
-          location.latitude,
+          longitude,
+          latitude,
         );
         setWeather(weatherData);
 
@@ -201,7 +199,7 @@ export const Weather = ({
     };
 
     initialize();
-  }, [location]);
+  }, [latitude, longitude]);
 
   useEffect(() => {
     if (!weather) {
@@ -294,7 +292,8 @@ export const Weather = ({
   }
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div className="overflow-x-hidden overflow-y-auto">
+      {/* Change location dialog */}
       {isChangeLocationDialogOpen && (
         <div
           aria-labelledby="change-location-title"
@@ -340,6 +339,7 @@ export const Weather = ({
           >
             <div className="text-base">Weather is not available.</div>
             <div className="text-3xl">{error}</div>
+            <button className="mt-4 underline" onClick={changeLocation}>Change location</button>
           </div>
         )}
 
