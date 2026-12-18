@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const appVersion = 'v0.6'
+const appVersion = 'v0.61'
 
 export default defineConfig({
   define: {
