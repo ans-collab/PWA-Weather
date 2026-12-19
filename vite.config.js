@@ -80,7 +80,7 @@ export default defineConfig({
         name: `Forecast`,
         id: `Forecast`,
         short_name: `Forecast`,
-        description: 'This is your goto weather app with no fuss and no mess. Just a simple, clean weather app.',
+        description: 'A totally free weather app with a fun twist! No fuss and no mess. Just a simple, clean weather app with a simple, location-based photo background (provided by Pexels). This app uses AI to summarize the weather for you in plain, natural language.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
